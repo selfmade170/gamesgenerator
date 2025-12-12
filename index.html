@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GENO-GAME — Генератор ролевых игр для уроков</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+
+    <!-- Screen 0: Landing -->
+    <div id="landing" class="screen active">
+        <div class="landing-bg">
+            <div class="grid-pattern"></div>
+            <div class="floating-shape shape-1"></div>
+            <div class="floating-shape shape-2"></div>
+            <div class="floating-shape shape-3"></div>
+        </div>
+        
+        <div class="landing-content">
+            <div class="logo-badge">
+                <span class="logo-icon">🎮</span>
+                <span class="logo-text">GENO-GAME</span>
+            </div>
+            
+            <h1 class="landing-title" data-i18n="landing.title">Создай ролевую игру для урока за 1 минуту</h1>
+            
+            <p class="landing-subtitle" data-i18n="landing.subtitle">GENO-GAME генерирует готовые промпты для ИИ, который создаёт образовательные игры под ваши параметры</p>
+            
+            <div class="landing-features">
+                <div class="feature-item">
+                    <span class="feature-icon">⚡</span>
+                    <span class="feature-text" data-i18n="landing.feature1">Быстро</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🎯</span>
+                    <span class="feature-text" data-i18n="landing.feature2">Точно</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🔧</span>
+                    <span class="feature-text" data-i18n="landing.feature3">Гибко</span>
+                </div>
+            </div>
+            
+            <button class="btn-primary btn-start" onclick="app.goToStep(1)" data-i18n="landing.cta">
+                Создать игру
+            </button>
+            
+            <p class="landing-hint" data-i18n="landing.hint">Не требует регистрации • Работает офлайн</p>
+            
+            <div class="authors-credit">
+                <span>Сделано с ❤️ Марго и Юной</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 1: Lesson Parameters -->
+    <div id="step1" class="screen">
+        <div class="step-header">
+            <div class="container">
+                <div class="step-nav">
+                    <button class="btn-back" onclick="app.goToStep(0)">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span data-i18n="common.back">Назад</span>
+                    </button>
+                    
+                    <div class="step-indicator">
+                        <span class="step-badge active">1</span>
+                        <span class="step-line"></span>
+                        <span class="step-badge">2</span>
+                        <span class="step-line"></span>
+                        <span class="step-badge">3</span>
+                        <span class="step-line"></span>
+                        <span class="step-badge">4</span>
+                    </div>
+                    
+                    <span class="step-counter" data-i18n="step1.counter">Шаг 1 из 4</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="step-content">
+                <div class="step-title-wrapper">
+                    <h2 class="step-title" data-i18n="step1.title">Параметры урока</h2>
+                    <p class="step-description" data-i18n="step1.description">Расскажите о вашем уроке — это поможет создать идеальную игру</p>
+                </div>
+                
+                <form id="lessonForm" class="form-grid" autocomplete="off">
+                    <div class="form-section">
+                        <div class="section-label" data-i18n="step1.sectionA">Основная информация</div>
+                        
+                        <div class="form-group">
+                            <label for="subject" data-i18n="step1.subject">Предмет</label>
+                            <input type="text" id="subject" name="subject" autocomplete="off" data-i18n-placeholder="step1.subjectPlaceholder" placeholder="Английский язык, Математика, История..." required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="topic" data-i18n="step1.topic">Тема урока</label>
+                            <input type="text" id="topic" name="topic" autocomplete="off" data-i18n-placeholder="step1.topicPlaceholder" placeholder="Present Perfect, Квадратные уравнения..." required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="goal" data-i18n="step1.goal">Образовательная цель</label>
+                            <div class="select-wrapper">
+                                <select id="goal" name="goal" autocomplete="off" required>
+                                    <option value="" data-i18n="step1.goalPlaceholder">Выберите цель урока</option>
+                                    <option value="vocabulary" data-i18n="goals.vocabulary">Отработка лексики</option>
+                                    <option value="grammar" data-i18n="goals.grammar">Отработка грамматики / структур</option>
+                                    <option value="communication" data-i18n="goals.communication">Коммуникативная практика (говорение)</option>
+                                    <option value="analysis" data-i18n="goals.analysis">Анализ и аргументация</option>
+                                    <option value="application" data-i18n="goals.application">Применение знаний в новой ситуации</option>
+                                    <option value="review" data-i18n="goals.review">Обобщение / повторение темы</option>
+                                    <option value="critical" data-i18n="goals.critical">Развитие критического мышления</option>
+                                    <option value="softskills" data-i18n="goals.softskills">Развитие soft skills</option>
+                                </select>
+                                <span class="select-arrow">▼</span>
+                            </div>
+                            <div class="goal-hints">
+                                <div class="goal-hint" data-goal="vocabulary" data-i18n="goalHints.vocabulary">Изучение и закрепление новых слов и выражений</div>
+                                <div class="goal-hint" data-goal="grammar" data-i18n="goalHints.grammar">Практика грамматических конструкций в контексте</div>
+                                <div class="goal-hint" data-goal="communication" data-i18n="goalHints.communication">Развитие навыков устной речи и общения</div>
+                                <div class="goal-hint" data-goal="analysis" data-i18n="goalHints.analysis">Работа с аргументами, доказательствами, выводами</div>
+                                <div class="goal-hint" data-goal="application" data-i18n="goalHints.application">Перенос знаний на практические задачи</div>
+                                <div class="goal-hint" data-goal="review" data-i18n="goalHints.review">Систематизация и закрепление пройденного</div>
+                                <div class="goal-hint" data-goal="critical" data-i18n="goalHints.critical">Оценка информации, поиск альтернатив</div>
+                                <div class="goal-hint" data-goal="softskills" data-i18n="goalHints.softskills">Командная работа, переговоры, лидерство</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="section-label" data-i18n="step1.sectionB">Настройки урока</div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label data-i18n="step1.level">Уровень учащихся</label>
+                                <div class="level-toggle">
+                                    <div class="level-type-switch">
+                                        <button type="button" class="level-type-btn active" data-type="language" data-i18n="step1.levelLanguage">Языки (A1-C1)</button>
+                                        <button type="button" class="level-type-btn" data-type="general" data-i18n="step1.levelGeneral">Другие предметы</button>
+                                    </div>
+                                    <div class="level-options language-levels active">
+                                        <label class="level-option"><input type="radio" name="level" value="A1"> A1</label>
+                                        <label class="level-option"><input type="radio" name="level" value="A2"> A2</label>
+                                        <label class="level-option"><input type="radio" name="level" value="B1" checked> B1</label>
+                                        <label class="level-option"><input type="radio" name="level" value="B2"> B2</label>
+                                        <label class="level-option"><input type="radio" name="level" value="C1"> C1</label>
+                                    </div>
+                                    <div class="level-options general-levels">
+                                        <label class="level-option"><input type="radio" name="level" value="low"> <span data-i18n="step1.levelLow">Низкий</span></label>
+                                        <label class="level-option"><input type="radio" name="level" value="medium"> <span data-i18n="step1.levelMedium">Средний</span></label>
+                                        <label class="level-option"><input type="radio" name="level" value="high"> <span data-i18n="step1.levelHigh">Высокий</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="students" data-i18n="step1.students">Количество учеников</label>
+                                <div class="number-input-wrapper">
+                                    <button type="button" class="number-btn" onclick="app.adjustStudents(-1)">−</button>
+                                    <input type="number" id="students" name="students" value="20" min="2" max="100" autocomplete="off">
+                                    <button type="button" class="number-btn" onclick="app.adjustStudents(1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="step1.format">Формат работы</label>
+                            <div class="format-options">
+                                <label class="format-option">
+                                    <input type="radio" name="format" value="individual">
+                                    <div class="format-card">
+                                        <span class="format-icon">👤</span>
+                                        <span class="format-name" data-i18n="step1.formatIndividual">Индивидуально</span>
+                                    </div>
+                                </label>
+                                <label class="format-option">
+                                    <input type="radio" name="format" value="pairs">
+                                    <div class="format-card">
+                                        <span class="format-icon">👥</span>
+                                        <span class="format-name" data-i18n="step1.formatPairs">Пары</span>
+                                    </div>
+                                </label>
+                                <label class="format-option">
+                                    <input type="radio" name="format" value="groups" checked>
+                                    <div class="format-card">
+                                        <span class="format-icon">👨‍👩‍👧‍👦</span>
+                                        <span class="format-name" data-i18n="step1.formatGroups">Группы</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label data-i18n="step1.prepTime">Время подготовки учителя</label>
+                                <div class="time-options">
+                                    <label class="time-option">
+                                        <input type="radio" name="prepTime" value="2-5" checked>
+                                        <span>2-5 <small data-i18n="step1.min">мин</small></span>
+                                    </label>
+                                    <label class="time-option">
+                                        <input type="radio" name="prepTime" value="10-15">
+                                        <span>10-15 <small data-i18n="step1.min">мин</small></span>
+                                    </label>
+                                    <label class="time-option">
+                                        <input type="radio" name="prepTime" value="20-30">
+                                        <span>20-30 <small data-i18n="step1.min">мин</small></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label data-i18n="step1.playTime">Время проведения игры</label>
+                                <div class="time-options">
+                                    <label class="time-option">
+                                        <input type="radio" name="playTime" value="15-20">
+                                        <span>15-20 <small data-i18n="step1.min">мин</small></span>
+                                    </label>
+                                    <label class="time-option">
+                                        <input type="radio" name="playTime" value="30-45" checked>
+                                        <span>30-45 <small data-i18n="step1.min">мин</small></span>
+                                    </label>
+                                    <label class="time-option">
+                                        <input type="radio" name="playTime" value="45-60">
+                                        <span>45-60 <small data-i18n="step1.min">мин</small></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary btn-next" data-i18n="common.next">Далее</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Game Format Selection -->
+    <div id="step2" class="screen">
+        <div class="step-header">
+            <div class="container">
+                <div class="step-nav">
+                    <button class="btn-back" onclick="app.goToStep(1)">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span data-i18n="common.back">Назад</span>
+                    </button>
+                    
+                    <div class="step-indicator">
+                        <span class="step-badge completed">✓</span>
+                        <span class="step-line completed"></span>
+                        <span class="step-badge active">2</span>
+                        <span class="step-line"></span>
+                        <span class="step-badge">3</span>
+                        <span class="step-line"></span>
+                        <span class="step-badge">4</span>
+                    </div>
+                    
+                    <span class="step-counter" data-i18n="step2.counter">Шаг 2 из 4</span>
+                </div>
+            </div>
+        </div>
+        
+    <div class="container">
+            <div class="step-content">
+                <div class="step-title-wrapper">
+                    <h2 class="step-title" data-i18n="step2.title">Выберите формат игры</h2>
+                    <p class="step-description" data-i18n="step2.description">Каждый формат подходит для разных образовательных целей</p>
+                </div>
+                
+                <div class="lesson-summary">
+                    <div class="summary-item">
+                        <span class="summary-icon">👥</span>
+                        <span id="summaryStudents">20 учеников</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon">🎯</span>
+                        <span id="summaryFormat">в группах</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-icon">⏱️</span>
+                        <span id="summaryTime">30-45 мин</span>
+                </div>
+                    <div class="summary-item">
+                        <span class="summary-icon">📚</span>
+                        <span id="summaryGoal">Отработка лексики</span>
+                    </div>
+                </div>
+
+                <div class="game-cards-grid">
+                    <!-- Situational Role Play -->
+                    <div class="game-card">
+                        <div class="game-card-header">
+                            <span class="game-emoji">🎭</span>
+                            <span class="game-tag" data-i18n="gameTypes.situational.tag">Классика</span>
+                        </div>
+                        <h3 class="game-card-title" data-i18n="gameTypes.situational.name">Ситуационная ролевая игра</h3>
+                        <p class="game-card-desc" data-i18n="gameTypes.situational.desc">Разыгрывание реальных жизненных ситуаций с распределением ролей</p>
+                        <p class="game-card-examples">
+                            <span class="example-label" data-i18n="common.examples">Примеры:</span>
+                            <span data-i18n="gameTypes.situational.examples">В аэропорту, На собеседовании, У врача</span>
+                        </p>
+                        <button class="btn-select" onclick="app.selectGameType('situational')" data-i18n="common.select">Выбрать</button>
+                    </div>
+                    
+                    <!-- Simulation -->
+                    <div class="game-card">
+                        <div class="game-card-header">
+                            <span class="game-emoji">🌍</span>
+                            <span class="game-tag" data-i18n="gameTypes.simulation.tag">Погружение</span>
+                        </div>
+                        <h3 class="game-card-title" data-i18n="gameTypes.simulation.name">Симуляция / имитационная модель</h3>
+                        <p class="game-card-desc" data-i18n="gameTypes.simulation.desc">Моделирование сложных систем и процессов в игровой форме</p>
+                        <p class="game-card-examples">
+                            <span class="example-label" data-i18n="common.examples">Примеры:</span>
+                            <span data-i18n="gameTypes.simulation.examples">Миссия на Марс, Управление городом, Экосистема</span>
+                        </p>
+                        <button class="btn-select" onclick="app.selectGameType('simulation')" data-i18n="common.select">Выбрать</button>
+                    </div>
+                    
+                    <!-- Debates -->
+                    <div class="game-card">
+                        <div class="game-card-header">
+                            <span class="game-emoji">⚔️</span>
+                            <span class="game-tag" data-i18n="gameTypes.debates.tag">Аргументы</span>
+                        </div>
+                        <h3 class="game-card-title" data-i18n="gameTypes.debates.name">Ролевые дебаты</h3>
+                        <p class="game-card-desc" data-i18n="gameTypes.debates.desc">Структурированная дискуссия с защитой противоположных позиций</p>
+                        <p class="game-card-examples">
+                            <span class="example-label" data-i18n="common.examples">Примеры:</span>
+                            <span data-i18n="gameTypes.debates.examples">Нужны ли роботы?, Город vs деревня, ИИ в образовании</span>
+                        </p>
+                        <button class="btn-select" onclick="app.selectGameType('debates')" data-i18n="common.select">Выбрать</button>
+                    </div>
+                    
+                    <!-- Reconstruction -->
+                    <div class="game-card">
+                        <div class="game-card-header">
+                            <span class="game-emoji">📜</span>
+                            <span class="game-tag" data-i18n="gameTypes.reconstruction.tag">История</span>
+                        </div>
+                        <h3 class="game-card-title" data-i18n="gameTypes.reconstruction.name">Историческая / научная реконструкция</h3>
+                        <p class="game-card-desc" data-i18n="gameTypes.reconstruction.desc">Воссоздание исторических событий или научных открытий</p>
+                        <p class="game-card-examples">
+                            <span class="example-label" data-i18n="common.examples">Примеры:</span>
+                            <span data-i18n="gameTypes.reconstruction.examples">Суд над Сократом, Открытие ДНК, Венский конгресс</span>
+                        </p>
+                        <button class="btn-select" onclick="app.selectGameType('reconstruction')" data-i18n="common.select">Выбрать</button>
+                    </div>
+                    
+                    <!-- Dilemma -->
+                    <div class="game-card">
+                        <div class="game-card-header">
+                            <span class="game-emoji">⚖️</span>
+                            <span class="game-tag" data-i18n="gameTypes.dilemma.tag">Этика</span>
+                        </div>
+                        <h3 class="game-card-title" data-i18n="gameTypes.dilemma.name">Социальная дилемма</h3>
+                        <p class="game-card-desc" data-i18n="gameTypes.dilemma.desc">Решение этических задач без однозначного правильного ответа</p>
+                        <p class="game-card-examples">
+                            <span class="example-label" data-i18n="common.examples">Примеры:</span>
+                            <span data-i18n="gameTypes.dilemma.examples">Кого спасать первым?, Проблема вагонетки, Распределение ресурсов</span>
+                        </p>
+                        <button class="btn-select" onclick="app.selectGameType('dilemma')" data-i18n="common.select">Выбрать</button>
+            </div>
+
+                    <!-- Time Capsule -->
+                    <div class="game-card">
+                        <div class="game-card-header">
+                            <span class="game-emoji">🏛️</span>
+                            <span class="game-tag" data-i18n="gameTypes.timecapsule.tag">Артефакты</span>
+                        </div>
+                        <h3 class="game-card-title" data-i18n="gameTypes.timecapsule.name">Капсула времени / музей / артефакты</h3>
+                        <p class="game-card-desc" data-i18n="gameTypes.timecapsule.desc">Создание и презентация объектов, связанных с темой урока</p>
+                        <p class="game-card-examples">
+                            <span class="example-label" data-i18n="common.examples">Примеры:</span>
+                            <span data-i18n="gameTypes.timecapsule.examples">Музей эпохи, Капсула для потомков, Выставка идей</span>
+                        </p>
+                        <button class="btn-select" onclick="app.selectGameType('timecapsule')" data-i18n="common.select">Выбрать</button>
+                </div>
+
+                    <!-- Detective -->
+                    <div class="game-card">
+                        <div class="game-card-header">
+                            <span class="game-emoji">🔍</span>
+                            <span class="game-tag" data-i18n="gameTypes.detective.tag">Расследование</span>
+                        </div>
+                        <h3 class="game-card-title" data-i18n="gameTypes.detective.name">Детективная игра</h3>
+                        <p class="game-card-desc" data-i18n="gameTypes.detective.desc">Поиск улик и разгадывание тайн с применением знаний по теме</p>
+                        <p class="game-card-examples">
+                            <span class="example-label" data-i18n="common.examples">Примеры:</span>
+                            <span data-i18n="gameTypes.detective.examples">Ошибка в данных, Пропавший артефакт, Загадка формулы</span>
+                        </p>
+                        <button class="btn-select" onclick="app.selectGameType('detective')" data-i18n="common.select">Выбрать</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+                </div>
+
+    <!-- Screen 3: Game Settings -->
+    <div id="step3" class="screen">
+        <div class="step-header">
+            <div class="container">
+                <div class="step-nav">
+                    <button class="btn-back" onclick="app.goToStep(2)">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span data-i18n="common.back">Назад</span>
+                    </button>
+                    
+                    <div class="step-indicator">
+                        <span class="step-badge completed">✓</span>
+                        <span class="step-line completed"></span>
+                        <span class="step-badge completed">✓</span>
+                        <span class="step-line completed"></span>
+                        <span class="step-badge active">3</span>
+                        <span class="step-line"></span>
+                        <span class="step-badge">4</span>
+                    </div>
+                    
+                    <span class="step-counter" data-i18n="step3.counter">Шаг 3 из 4</span>
+                </div>
+                </div>
+            </div>
+
+        <div class="container">
+            <div class="step-content">
+                <div class="step-title-wrapper">
+                    <h2 class="step-title" data-i18n="step3.title">Настройка игры</h2>
+                    <p class="step-description">
+                        <span data-i18n="step3.descriptionPrefix">Выбран формат:</span>
+                        <strong id="selectedGameName">Ситуационная ролевая игра</strong>
+                    </p>
+                </div>
+
+                <form id="gameSettingsForm" class="settings-form" autocomplete="off">
+                    <div class="form-section main-field-section">
+                        <div class="form-group main-field">
+                            <label id="mandatoryFieldLabel" for="mandatoryField">Контекст игры</label>
+                            <input type="text" id="mandatoryField" name="mandatoryField" autocomplete="off" placeholder="в аэропорту / у врача / на собеседовании..." required>
+                            <button type="button" class="btn-suggest" onclick="app.suggestVariants()">
+                                <span>💡</span>
+                                <span data-i18n="step3.suggest">Предложить варианты</span>
+                            </button>
+                            <div id="suggestions" class="suggestions-panel hidden">
+                                <div class="suggestions-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendations-block">
+                        <div class="recommendations-header">
+                            <span class="rec-icon">💡</span>
+                            <span class="rec-title" data-i18n="step3.recommendations">Рекомендации под ваш класс</span>
+                        </div>
+                        <div id="recommendationsContent" class="recommendations-content">
+                            <!-- Dynamic content -->
+                        </div>
+                    </div>
+                    
+                    <details class="extended-settings">
+                        <summary class="extended-toggle">
+                            <span class="toggle-icon">▶</span>
+                            <span data-i18n="step3.extendedSettings">Расширенные настройки</span>
+                            <span class="optional-badge" data-i18n="step3.optional">(необязательно)</span>
+                        </summary>
+                        <div class="extended-content">
+                            <div class="form-group">
+                                <label for="roles" data-i18n="step3.roles">Роли участников</label>
+                                <input type="text" id="roles" name="roles" autocomplete="off" data-i18n-placeholder="step3.rolesPlaceholder" placeholder="турист, администратор, гид...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="conflict" data-i18n="step3.conflict">Конфликт / проблема</label>
+                                <input type="text" id="conflict" name="conflict" autocomplete="off" data-i18n-placeholder="step3.conflictPlaceholder" placeholder="потерян багаж, сорвалась бронь...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="constraints" data-i18n="step3.constraints">Ограничения</label>
+                                <input type="text" id="constraints" name="constraints" autocomplete="off" data-i18n-placeholder="step3.constraintsPlaceholder" placeholder="ограниченное время, бюджет...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="resources" data-i18n="step3.resources">Ресурсы</label>
+                                <input type="text" id="resources" name="resources" autocomplete="off" data-i18n-placeholder="step3.resourcesPlaceholder" placeholder="карточки с информацией, карта...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="resultFormat" data-i18n="step3.resultFormat">Формат результата</label>
+                                <input type="text" id="resultFormat" name="resultFormat" autocomplete="off" data-i18n-placeholder="step3.resultFormatPlaceholder" placeholder="презентация решения, отчёт группы...">
+                            </div>
+                        </div>
+                    </details>
+                    
+                    <button type="submit" class="btn-primary btn-generate" data-i18n="step3.generate">Сформировать промпт</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Generated Prompt -->
+    <div id="step4" class="screen">
+        <div class="step-header">
+            <div class="container">
+                <div class="step-nav">
+                    <button class="btn-back" onclick="app.goToStep(3)">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span data-i18n="common.back">Назад</span>
+                    </button>
+                    
+                    <div class="step-indicator">
+                        <span class="step-badge completed">✓</span>
+                        <span class="step-line completed"></span>
+                        <span class="step-badge completed">✓</span>
+                        <span class="step-line completed"></span>
+                        <span class="step-badge completed">✓</span>
+                        <span class="step-line completed"></span>
+                        <span class="step-badge active">4</span>
+                    </div>
+                    
+                    <span class="step-counter" data-i18n="step4.counter">Шаг 4 из 4</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="step-content">
+                <div class="step-title-wrapper">
+                    <div class="success-icon">🎉</div>
+                    <h2 class="step-title" data-i18n="step4.title">Ваш промпт готов!</h2>
+                    <p class="step-description" data-i18n="step4.description">Скопируйте промпт и вставьте в ChatGPT, Claude или другую нейросеть</p>
+                </div>
+
+                <div class="final-summary">
+                    <span class="summary-label" data-i18n="step4.summary">Учтено:</span>
+                    <span id="finalSummary">20 учеников • формат: в группах • цель: Отработка лексики</span>
+                </div>
+
+                <div class="prompt-tabs">
+                    <button class="prompt-tab active" data-tab="full">
+                        <span class="tab-icon">📄</span>
+                        <span data-i18n="step4.fullPrompt">Большой промпт</span>
+                    </button>
+                    <button class="prompt-tab" data-tab="chain">
+                        <span class="tab-icon">🔗</span>
+                        <span data-i18n="step4.chainPrompt">Цепочка промптов</span>
+                    </button>
+                </div>
+
+                <div id="fullPromptPanel" class="prompt-panel active">
+                    <div class="prompt-header">
+                        <span class="prompt-label" data-i18n="step4.fullPromptLabel">Основной промпт — создаёт игру сразу</span>
+                        <button class="btn-copy" onclick="app.copyPrompt('full')">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                                <rect x="6" y="6" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M4 12V4C4 2.89543 4.89543 2 6 2H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            <span data-i18n="step4.copy">Скопировать</span>
+                        </button>
+                    </div>
+                    <div id="fullPromptContent" class="prompt-content">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <div id="chainPromptPanel" class="prompt-panel">
+                    <div class="prompt-header">
+                        <span class="prompt-label" data-i18n="step4.chainPromptLabel">Пошаговая цепочка — для детальной проработки</span>
+                        <button class="btn-copy" onclick="app.copyPrompt('chain')">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                                <rect x="6" y="6" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M4 12V4C4 2.89543 4.89543 2 6 2H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            <span data-i18n="step4.copyAll">Скопировать всё</span>
+                </button>
+            </div>
+                    <div id="chainPromptContent" class="chain-content">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <div class="final-actions">
+                    <button class="btn-secondary" onclick="app.goToStep(0)">
+                        <span>🔄</span>
+                        <span data-i18n="step4.newGame">Создать новую игру</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span>✓</span>
+        <span data-i18n="toast.copied">Скопировано!</span>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
